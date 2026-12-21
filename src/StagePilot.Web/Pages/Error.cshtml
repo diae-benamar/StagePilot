@@ -1,0 +1,10 @@
+@page "/erreur"
+@model ErrorModel
+@{
+    ViewData["Title"] = Model.Heading;
+}
+<section class="narrow">
+    <h1>@Model.Heading</h1>
+    <p>@Model.Advice</p>
+    <a class="button" href="/">Revenir à l'accueil</a>
+</section>

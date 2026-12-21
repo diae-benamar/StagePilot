@@ -1,0 +1,23 @@
+@page "/connexion"
+@model StagePilot.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+<section class="narrow">
+    <h1>Se connecter</h1>
+    <form method="post" class="form">
+        <partial name="_FormErrors" />
+        <label>Adresse e-mail
+            <input type="email" name="Email" value="@Model.Email" autocomplete="email" required autofocus />
+        </label>
+        <label>Mot de passe
+            <input type="password" name="Password" autocomplete="current-password" required />
+        </label>
+        <button class="button">Se connecter</button>
+    </form>
+    @if (Model.ShowDemo)
+    {
+        <p class="hint">Compte de démonstration : <strong>@DemoData.Email</strong>, mot de passe <strong>@DemoData.Password</strong></p>
+    }
+    <p>Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
+</section>

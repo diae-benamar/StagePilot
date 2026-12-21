@@ -1,0 +1,10 @@
+@* asp-validation-summary ajoute un style en ligne, bloqué par la politique de sécurité (CSP) du site. *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <ul class="errors" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(entry => entry.Errors))
+        {
+            <li>@error.ErrorMessage</li>
+        }
+    </ul>
+}

@@ -1,0 +1,38 @@
+@model StagePilot.Web.Pages.Applications.ApplicationForm
+@{
+    const int max = ApplicationDetails.ShortTextLength;
+}
+<div class="pair">
+    <label>Entreprise
+        <input name="Form.Company" value="@Model.Company" maxlength="@max" required />
+    </label>
+    <label>Poste
+        <input name="Form.Position" value="@Model.Position" maxlength="@max" required />
+    </label>
+</div>
+<div class="pair">
+    <label>Ville <span class="hint">(facultatif)</span>
+        <input name="Form.City" value="@Model.City" maxlength="@max" />
+    </label>
+    <label>Où avez-vous trouvé l'offre ? <span class="hint">(facultatif)</span>
+        <input name="Form.Source" value="@Model.Source" maxlength="@max" list="sources" />
+    </label>
+</div>
+<datalist id="sources">
+    <option value="LinkedIn"></option>
+    <option value="Site de l'entreprise"></option>
+    <option value="Forum entreprises"></option>
+    <option value="Candidature spontanée"></option>
+    <option value="Recommandation"></option>
+</datalist>
+<label>Lien de l'offre <span class="hint">(facultatif)</span>
+    <input type="url" name="Form.OfferUrl" value="@Model.OfferUrl" maxlength="@ApplicationDetails.UrlLength" placeholder="https://" />
+</label>
+<div class="pair">
+    <label>Nom du contact <span class="hint">(facultatif)</span>
+        <input name="Form.ContactName" value="@Model.ContactName" maxlength="@max" />
+    </label>
+    <label>E-mail du contact <span class="hint">(facultatif)</span>
+        <input type="email" name="Form.ContactEmail" value="@Model.ContactEmail" maxlength="@max" />
+    </label>
+</div>

@@ -1,0 +1,24 @@
+@page "/inscription"
+@model StagePilot.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+<section class="narrow">
+    <h1>Créer un compte</h1>
+    <form method="post" class="form">
+        <partial name="_FormErrors" />
+        <label>Nom
+            <input name="DisplayName" value="@Model.DisplayName" maxlength="@AccountService.MaxNameLength" autocomplete="name" required autofocus />
+        </label>
+        <label>Adresse e-mail
+            <input type="email" name="Email" value="@Model.Email" autocomplete="email" required />
+        </label>
+        <label>Mot de passe
+            <input type="password" name="Password" minlength="@AccountService.MinPasswordLength" maxlength="@AccountService.MaxPasswordLength"
+                   autocomplete="new-password" aria-describedby="password-hint" required />
+            <small id="password-hint">@AccountService.MinPasswordLength caractères au minimum</small>
+        </label>
+        <button class="button">Créer un compte</button>
+    </form>
+    <p>Déjà un compte ? <a href="/connexion">Se connecter</a></p>
+</section>

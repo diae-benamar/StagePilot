@@ -1,0 +1,143 @@
+@page "/candidatures/{id:guid}"
+@model StagePilot.Web.Pages.Applications.DetailsModel
+@{
+    var a = Model.Application;
+    var d = a.Details;
+    ViewData["Title"] = d.Company;
+    var next = StatusWorkflow.NextStatuses(a.Status);
+    var canSchedule = a.Status == ApplicationStatus.Interview || next.Contains(ApplicationStatus.Interview);
+}
+<p><a href="/candidatures">Retour aux candidatures</a></p>
+<header class="envelope @(Model.IsLate ? "letter-late" : "")">
+    <div>
+        <h1>@d.Company</h1>
+        <p class="lead">@d.Position@(d.City is null ? "" : $", {d.City}")</p>
+        @if (Model.IsLate)
+        {
+            <p>Sans réponse depuis le dernier contact, @Clock.Ago(a.LastStatusChange!.At). C'est le moment de relancer.</p>
+        }
+    </div>
+    <span class="@a.Status.CssClass()">@a.Status.Label()</span>
+</header>
+
+<div class="columns columns-wide">
+    <div>
+        <section aria-labelledby="etape">
+            <h2 id="etape">Prochaine étape</h2>
+            <form method="post" asp-page-handler="Status" class="actions">
+                @foreach (var status in next)
+                {
+                    <button class="button @(status == next[0] ? "" : "button-quiet")" name="status" value="@status">@status.Action()</button>
+                }
+            </form>
+            @if (next.Count == 0)
+            {
+                <p>Cette candidature est terminée.</p>
+            }
+            @if (a.CanUndo)
+            {
+                <form method="post" asp-page-handler="Undo">
+                    <button class="link">Annuler le dernier changement de statut</button>
+                </form>
+            }
+        </section>
+
+        @if (canSchedule)
+        {
+            <section aria-labelledby="entretien">
+                <h2 id="entretien">Entretien</h2>
+                @if (a.InterviewAt is { } interview)
+                {
+                    <p><strong>@Clock.DayAndTime(interview)</strong>@(a.InterviewPlace is null ? "" : $", {a.InterviewPlace}")</p>
+                }
+                <form method="post" asp-page-handler="Interview" class="form">
+                    <div class="pair">
+                        <label>Date et heure
+                            <input type="datetime-local" name="interviewAt" required
+                                   value="@(a.InterviewAt is { } at ? Clock.ToLocal(at).ToString("yyyy-MM-ddTHH:mm") : null)" />
+                        </label>
+                        <label>Lieu ou lien <span class="hint">(facultatif)</span>
+                            <input name="place" value="@a.InterviewPlace" maxlength="@ApplicationDetails.UrlLength" />
+                        </label>
+                    </div>
+                    <button class="button button-quiet">@(a.InterviewAt is null ? "Planifier l'entretien" : "Modifier l'entretien")</button>
+                </form>
+            </section>
+        }
+
+        <section aria-labelledby="note">
+            <h2 id="note">Ajouter une note</h2>
+            <form method="post" asp-page-handler="Note" class="form">
+                <textarea name="text" rows="3" maxlength="@JobApplication.NoteLength" aria-labelledby="note" required></textarea>
+                <button class="button button-quiet">Ajouter la note</button>
+            </form>
+        </section>
+    </div>
+
+    <div>
+        <section aria-labelledby="infos">
+            <h2 id="infos">Informations</h2>
+            <dl>
+                @if (a.SentAt is { } sent)
+                {
+                    <dt>Envoyée le</dt><dd>@Clock.Day(sent)</dd>
+                }
+                @if (d.Source is not null)
+                {
+                    <dt>Source</dt><dd>@d.Source</dd>
+                }
+                @if (d.OfferUrl is not null)
+                {
+                    <dt>Offre</dt><dd><a href="@d.OfferUrl" target="_blank" rel="noopener noreferrer">Ouvrir l'offre</a></dd>
+                }
+                @if (d.ContactName is not null || d.ContactEmail is not null)
+                {
+                    <dt>Contact</dt>
+                    <dd>
+                        @d.ContactName
+                        @if (d.ContactEmail is not null)
+                        {
+                            <a href="mailto:@d.ContactEmail">@d.ContactEmail</a>
+                        }
+                    </dd>
+                }
+            </dl>
+            <p><a href="/candidatures/@a.Id/modifier">Modifier les informations</a></p>
+        </section>
+
+        <section aria-labelledby="historique">
+            <h2 id="historique">Historique</h2>
+            <ol class="timeline">
+                @foreach (var entry in a.History.Reverse())
+                {
+                    <li>
+                        <time datetime="@entry.At.ToString("O")">@Clock.Day(entry.At)</time>
+                        @switch (entry.Kind)
+                        {
+                            case HistoryKind.Created:
+                                <p>Candidature créée</p>
+                                break;
+                            case HistoryKind.StatusChanged:
+                                <p>@entry.To!.Value.Label()</p>
+                                break;
+                            case HistoryKind.InterviewScheduled:
+                                <p>Entretien planifié@(entry.Text is null ? "" : $" : {entry.Text}")</p>
+                                break;
+                            default:
+                                <p class="note">@entry.Text</p>
+                                break;
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+
+        <details>
+            <summary>Supprimer la candidature</summary>
+            <p>La candidature et son historique seront définitivement effacés.</p>
+            <form method="post" asp-page-handler="Delete">
+                <button class="button button-danger">Supprimer définitivement</button>
+            </form>
+        </details>
+    </div>
+</div>

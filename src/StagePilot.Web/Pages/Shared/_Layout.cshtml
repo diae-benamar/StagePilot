@@ -1,0 +1,52 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var path = Context.Request.Path.Value ?? "";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | StagePilot</title>
+    <meta name="description" content="Suivez vos candidatures de stage, du premier envoi à la réponse." />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="topbar">
+        <a class="brand" href="@(signedIn ? "/tableau-de-bord" : "/")">StagePilot</a>
+        @if (signedIn)
+        {
+            <nav aria-label="Navigation principale">
+                <a href="/tableau-de-bord" aria-current="@(path.StartsWith("/tableau-de-bord") ? "page" : null)">Tableau de bord</a>
+                <a href="/candidatures" aria-current="@(path.StartsWith("/candidatures") ? "page" : null)">Candidatures</a>
+            </nav>
+            <form method="post" action="/deconnexion" class="session">
+                @Html.AntiForgeryToken()
+                <span>@User.Identity!.Name</span>
+                <button class="link">Se déconnecter</button>
+            </form>
+        }
+        else
+        {
+            <nav aria-label="Navigation principale" class="session">
+                <a href="/connexion">Se connecter</a>
+                <a href="/inscription">Créer un compte</a>
+            </nav>
+        }
+    </header>
+    <main id="contenu">
+        @if (TempData["Success"] is string success)
+        {
+            <p class="flash" role="status">@success</p>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <p class="flash flash-error" role="alert">@error</p>
+        }
+        @RenderBody()
+    </main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

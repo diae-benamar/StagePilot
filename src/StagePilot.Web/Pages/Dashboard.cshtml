@@ -1,0 +1,106 @@
+@page "/tableau-de-bord"
+@model DashboardModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+    var d = Model.Dashboard;
+    var highest = Math.Max(1, d.SentPerMonth.Max(m => m.Count));
+}
+<div class="page-head">
+    <h1>Tableau de bord</h1>
+    <a class="button" href="/candidatures/nouvelle">Ajouter une candidature</a>
+</div>
+
+@if (d.Sent + d.Drafts == 0)
+{
+    <section class="empty">
+        <h2>Ajoutez votre première candidature</h2>
+        <p>Notez l'entreprise et le poste. Vous pourrez ensuite suivre les réponses et les relances ici.</p>
+    </section>
+    return;
+}
+
+<div class="columns">
+    <section aria-labelledby="relances">
+        <h2 id="relances">À relancer</h2>
+        @if (d.ToFollowUp.Count == 0)
+        {
+            <p class="hint">Aucune relance à faire. Une candidature apparaît ici après @Model.FollowUpAfterDays jours sans réponse.</p>
+        }
+        @foreach (var a in d.ToFollowUp)
+        {
+            <a class="letter letter-late" href="/candidatures/@a.Id">
+                <strong>@a.Details.Company</strong>
+                <span>@a.Details.Position</span>
+                <span class="hint">Dernier contact @Clock.Ago(a.LastStatusChange!.At)</span>
+            </a>
+        }
+    </section>
+    <section aria-labelledby="entretiens">
+        <h2 id="entretiens">Prochains entretiens</h2>
+        @if (d.UpcomingInterviews.Count == 0)
+        {
+            <p class="hint">Aucun entretien planifié.</p>
+        }
+        @foreach (var a in d.UpcomingInterviews)
+        {
+            <a class="letter" href="/candidatures/@a.Id">
+                <strong>@a.Details.Company</strong>
+                <span>@Clock.DayAndTime(a.InterviewAt!.Value)</span>
+                @if (a.InterviewPlace is not null)
+                {
+                    <span class="hint">@a.InterviewPlace</span>
+                }
+            </a>
+        }
+    </section>
+</div>
+
+<section aria-labelledby="parcours">
+    <h2 id="parcours">Où en sont vos candidatures</h2>
+    <table class="bars">
+        <thead class="sr-only"><tr><th>Étape</th><th>Proportion</th><th>Nombre</th></tr></thead>
+        <tbody>
+        @foreach (var (label, count) in new[] { ("Envoyées", d.Sent), ("Avec une réponse", d.Replies), ("Entretien obtenu", d.Interviews), ("Offre reçue", d.Offers) })
+        {
+            <tr>
+                <th scope="row">@label</th>
+                <td><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="@(d.Sent == 0 ? 0 : 100 * count / d.Sent)" height="10" /></svg></td>
+                <td>@count</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (d.AverageReplyDays is { } days)
+    {
+        <p>Taux de réponse : <strong>@d.ReplyRate %</strong>. Les entreprises répondent en moyenne après <strong>@Math.Round(days) jours</strong>.</p>
+    }
+</section>
+
+<div class="columns">
+    <section aria-labelledby="mois">
+        <h2 id="mois">Envois par mois</h2>
+        <ol class="months">
+            @foreach (var month in d.SentPerMonth)
+            {
+                var height = 80 * month.Count / highest;
+                <li>
+                    <span>@month.Count</span>
+                    <svg viewBox="0 0 40 80" aria-hidden="true"><rect y="@(80 - height)" width="40" height="@height" /></svg>
+                    <span>@month.Month.ToString("MMM")</span>
+                </li>
+            }
+        </ol>
+    </section>
+    <section aria-labelledby="sources">
+        <h2 id="sources">Réponses par source</h2>
+        <table class="data">
+            <thead><tr><th>Source</th><th class="number">Envois</th><th class="number">Réponses</th></tr></thead>
+            <tbody>
+            @foreach (var source in d.Sources)
+            {
+                <tr><td>@(source.Source ?? "Non précisée")</td><td class="number">@source.Sent</td><td class="number">@source.Replies</td></tr>
+            }
+            </tbody>
+        </table>
+    </section>
+</div>

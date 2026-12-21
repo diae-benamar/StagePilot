@@ -1,0 +1,82 @@
+@page "/candidatures"
+@model StagePilot.Web.Pages.Applications.IndexModel
+@{
+    ViewData["Title"] = "Candidatures";
+}
+<div class="page-head">
+    <h1>Candidatures</h1>
+    <a class="button" href="/candidatures/nouvelle">Ajouter une candidature</a>
+</div>
+<div class="toolbar">
+    <form method="get" role="search">
+        <input type="search" name="Search" value="@Model.Search" aria-label="Rechercher une candidature" placeholder="Entreprise, poste, ville…" />
+        <button class="button button-quiet">Rechercher</button>
+    </form>
+    <a href="/candidatures?handler=Export">Exporter en CSV</a>
+</div>
+
+@if (Model.IsEmpty)
+{
+    <section class="empty">
+        @if (string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <h2>Aucune candidature</h2>
+            <p>Ajoutez une candidature pour commencer le suivi.</p>
+        }
+        else
+        {
+            <h2>Aucun résultat pour « @Model.Search »</h2>
+            <p><a href="/candidatures">Voir toutes les candidatures</a></p>
+        }
+    </section>
+    return;
+}
+
+<p class="flash flash-error" id="board-error" role="alert" hidden></p>
+<div class="board" id="board" data-token="@Model.CsrfToken">
+    @foreach (var column in Model.Board)
+    {
+        <section class="column" data-status="@column.DropStatus" aria-label="@column.Title">
+            <h2>@column.Title <span class="count">@column.Cards.Count</span></h2>
+            @foreach (var a in column.Cards)
+            {
+                <a class="letter @(Model.IsLate(a) ? "letter-late" : "")" href="/candidatures/@a.Id" draggable="true"
+                   data-id="@a.Id" data-next="@string.Join(' ', StatusWorkflow.NextStatuses(a.Status))">
+                    <strong>@a.Details.Company</strong>
+                    <span>@a.Details.Position</span>
+                    <span class="hint">
+                        @if (Model.IsLate(a))
+                        {
+                            <text>À relancer, dernier contact @Clock.Ago(a.LastStatusChange!.At)</text>
+                        }
+                        else if (a.Status == ApplicationStatus.Interview && a.InterviewAt is { } interview)
+                        {
+                            @Clock.DayAndTime(interview)
+                        }
+                        else if (a.LastStatusChange is { } last)
+                        {
+                            <text>Mise à jour @Clock.Ago(last.At)</text>
+                        }
+                        else
+                        {
+                            <text>Pas encore envoyée</text>
+                        }
+                    </span>
+                    @if (StatusWorkflow.IsClosed(a.Status))
+                    {
+                        <span class="@a.Status.CssClass()">@a.Status.Label()</span>
+                    }
+                </a>
+            }
+        </section>
+    }
+</div>
+<div class="closing" id="closing" hidden>
+    @foreach (var status in new[] { ApplicationStatus.Accepted, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn })
+    {
+        <div data-status="@status">@status.Label()</div>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/board.js" defer></script>
+}

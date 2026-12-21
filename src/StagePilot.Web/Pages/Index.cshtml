@@ -1,0 +1,29 @@
+@page "/"
+@model IndexModel
+@{
+    ViewData["Title"] = "Suivi de candidatures de stage";
+}
+<section class="hero">
+    <div>
+        <h1>Vos candidatures de stage, du premier envoi à la réponse</h1>
+        <p>StagePilot garde la trace de chaque candidature et vous dit laquelle relancer aujourd'hui.</p>
+        <div class="actions">
+            <a class="button" href="/inscription">Créer un compte</a>
+            <a class="button button-quiet" href="/connexion">Se connecter</a>
+        </div>
+    </div>
+    <div class="letters" aria-hidden="true">
+        <div class="letter">
+            <strong>Rihla Voyages</strong><span>Stage back-end C#</span>
+            <span class="stamp stamp-sent">Envoyée</span>
+        </div>
+        <div class="letter letter-late">
+            <strong>Medina Pay</strong><span>Sans réponse depuis 16 jours</span>
+            <span class="stamp stamp-sent">Envoyée</span>
+        </div>
+        <div class="letter">
+            <strong>Datalya</strong><span>Entretien jeudi à 11:00</span>
+            <span class="stamp stamp-interview">Entretien</span>
+        </div>
+    </div>
+</section>

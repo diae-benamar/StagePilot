@@ -1,0 +1,16 @@
+@page "/candidatures/{id:guid}/modifier"
+@model StagePilot.Web.Pages.Applications.EditModel
+@{
+    ViewData["Title"] = "Modifier la candidature";
+}
+<section class="medium">
+    <h1>Modifier la candidature</h1>
+    <form method="post" class="form">
+        <partial name="_FormErrors" />
+        <partial name="_Fields" model="Model.Form" />
+        <div class="actions">
+            <button class="button">Enregistrer les modifications</button>
+            <a href="/candidatures/@Model.Id">Annuler</a>
+        </div>
+    </form>
+</section>

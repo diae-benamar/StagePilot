@@ -1,0 +1,20 @@
+@page "/candidatures/nouvelle"
+@model StagePilot.Web.Pages.Applications.CreateModel
+@{
+    ViewData["Title"] = "Nouvelle candidature";
+}
+<section class="medium">
+    <h1>Nouvelle candidature</h1>
+    <form method="post" class="form">
+        <partial name="_FormErrors" />
+        <partial name="_Fields" model="Model.Form" />
+        <label>Date d'envoi
+            <input type="date" name="SentOn" value="@Model.SentOn?.ToString("yyyy-MM-dd")" max="@Clock.Today.ToString("yyyy-MM-dd")" aria-describedby="sent-hint" />
+            <small id="sent-hint">Laissez vide si la candidature n'est pas encore partie.</small>
+        </label>
+        <div class="actions">
+            <button class="button">Ajouter la candidature</button>
+            <a href="/candidatures">Annuler</a>
+        </div>
+    </form>
+</section>
