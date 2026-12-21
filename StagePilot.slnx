@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StagePilot.Core/StagePilot.Core.csproj" />
+    <Project Path="src/StagePilot.Infrastructure/StagePilot.Infrastructure.csproj" />
+    <Project Path="src/StagePilot.Web/StagePilot.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StagePilot.Tests/StagePilot.Tests.csproj" />
+  </Folder>
+</Solution>
