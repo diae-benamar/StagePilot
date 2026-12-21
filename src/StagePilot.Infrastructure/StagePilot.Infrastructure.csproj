@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Fournit PasswordHasher et l'injection de dépendances sans paquet NuGet supplémentaire. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StagePilot.Core\StagePilot.Core.csproj" />
+  </ItemGroup>
+
+</Project>
